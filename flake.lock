@@ -86,11 +86,46 @@
         "type": "github"
       }
     },
+    "nixpkgs_3": {
+      "locked": {
+        "lastModified": 1795911899,
+        "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "prolog-lsp": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_3"
+      },
+      "locked": {
+        "lastModified": 1796124228,
+        "narHash": "sha256-GyAd24di8Jmm8zL7uFTA1+PyoqXNqQt91zwfyRqAEn4=",
+        "owner": "SKyletoft",
+        "repo": "prolog-lsp-flake",
+        "rev": "aaf85a1eb3b2b5f1203824cf9f9f87af448fd3f3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SKyletoft",
+        "repo": "prolog-lsp-flake",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "apl-readline": "apl-readline",
         "flake-utils": "flake-utils_2",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_2",
+        "prolog-lsp": "prolog-lsp"
       }
     },
     "systems": {

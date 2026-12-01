@@ -3,9 +3,10 @@
 		nixpkgs.url      = "github:nixos/nixpkgs";
 		flake-utils.url  = "github:numtide/flake-utils";
 		apl-readline.url = "github:SKyletoft/apl-readline";
+		prolog-lsp.url   = "github:SKyletoft/prolog-lsp-flake";
 	};
 
-	outputs = { self, nixpkgs, flake-utils, apl-readline }:
+	outputs = { self, nixpkgs, flake-utils, apl-readline, prolog-lsp }:
 		flake-utils.lib.eachDefaultSystem(system:
 			let
 				pkgs = import nixpkgs {
@@ -33,6 +34,7 @@
 							(pkgs.dyalog.override { acceptLicense = true; })
 							apl-readline.outputs.packages.${system}.default
 							pkgs.hyperfine
+							prolog-lsp.outputs.packages.${system}.default
 							pkgs.swi-prolog
 							pkgs.gnumake
 						]
