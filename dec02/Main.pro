@@ -11,6 +11,12 @@ distance(X-Y, D) :-
 	distance(Z-Y, D2),
 	D is D2 + 1.
 
+list_pairs([], []).
+list_pairs([_], []).
+list_pairs([X,Y|Tail], Out) :-
+	list_pairs([Y|Tail], Rest),
+	Out = [X-Y|Rest].
+
 solve1(Chars, Answer) :-
 	list_pairs(['v'|Chars], Pairs),
 	maplist(distance, Pairs, Distances),
@@ -46,12 +52,6 @@ solve(Text, Answer, Answer2) :-
 	string_chars(Text, Chars),
 	solve1(Chars, Answer),
 	solve2(Chars, Answer2).
-
-list_pairs([], []).
-list_pairs([_], []).
-list_pairs([X,Y|Tail], Out) :-
-	list_pairs([Y|Tail], Rest),
-	Out = [X-Y|Rest].
 
 main :-
 	current_prolog_flag(argv, [File|_]),
