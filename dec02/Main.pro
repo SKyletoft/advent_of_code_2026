@@ -14,8 +14,8 @@ list_pairs([], []).
 list_pairs([_], []).
 list_pairs([X,Y|Tail], [X-Y|Rest]) :- list_pairs([Y|Tail], Rest).
 
-solve1(Chars, Sum - 1) :-
-	list_pairs(['v'|Chars], Pairs),
+solve1(Chars, Sum) :-
+	list_pairs(['r'|Chars], Pairs),
 	maplist(distance, Pairs, Distances),
 	sum_list(Distances, Sum).
 
@@ -35,10 +35,9 @@ step([0, O, Y, 0, 0, 0], [Y - 1, 0, 0, 0, 0, O], 2) :- Y \= 0.
 step([0, O, 0, 0, 0, 0], [O - 1, 0, 0, 0, 0, 0], 1) :- O \= 0.
 
 iterate([0, 0, 0, 0, 0, 0], 0).
-iterate(Freq, Out) :-
+iterate(Freq, Acc + Steps) :-
 	step(Freq, Freq2, Steps),
-	iterate(Freq2, Acc),
-	Out is Acc + Steps.
+	iterate(Freq2, Acc).
 
 solve2(Chars, Answer) :-
 	count_each(Chars, Frequencies),
@@ -54,7 +53,6 @@ main :-
 	read_file_to_string(File, Text0, []),
 	normalize_space(string(Text), Text0),
 	solve(Text, Answer, Answer2),
-	format('~d~n', [Answer]),
-	format('~d~n', [Answer2]).
+	format('~d~n~d~n', [Answer, Answer2]).
 
 :- initialization(main, main).
