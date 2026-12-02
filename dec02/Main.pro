@@ -31,12 +31,12 @@ count_each(['g'|Xs], [R, O, Y, G, B, V]) :- count_each(Xs, [R, O, Y, G2, B, V]),
 count_each(['b'|Xs], [R, O, Y, G, B, V]) :- count_each(Xs, [R, O, Y, G, B2, V]), B is B2 + 1.
 count_each(['v'|Xs], [R, O, Y, G, B, V]) :- count_each(Xs, [R, O, Y, G, B, V2]), V is V2 + 1.
 
-step([R, O, Y, G, B, V], [0, O, Y, G, B, V], Out) :- R \= 0, Out is R * 6.
-step([0, O, Y, G, B, V], [V2, 0, O, Y, G, B], 5) :- V \= 0, V2 is V - 1.
-step([0, O, Y, G, B, 0], [B2, 0, 0, O, Y, G], 4) :- B \= 0, B2 is B - 1.
-step([0, O, Y, G, 0, 0], [G2, 0, 0, 0, O, Y], 3) :- G \= 0, G2 is G - 1.
-step([0, O, Y, 0, 0, 0], [Y2, 0, 0, 0, 0, O], 2) :- Y \= 0, Y2 is Y - 1.
-step([0, O, 0, 0, 0, 0], [O2, 0, 0, 0, 0, 0], 1) :- O \= 0, O2 is O - 1.
+step([R, O, Y, G, B, V], [0, O, Y, G, B, V], R * 6) :- R \= 0.
+step([0, O, Y, G, B, V], [V - 1, 0, O, Y, G, B], 5) :- V \= 0.
+step([0, O, Y, G, B, 0], [B - 1, 0, 0, O, Y, G], 4) :- B \= 0.
+step([0, O, Y, G, 0, 0], [G - 1, 0, 0, 0, O, Y], 3) :- G \= 0.
+step([0, O, Y, 0, 0, 0], [Y - 1, 0, 0, 0, 0, O], 2) :- Y \= 0.
+step([0, O, 0, 0, 0, 0], [O - 1, 0, 0, 0, 0, 0], 1) :- O \= 0.
 
 iterate([0, 0, 0, 0, 0, 0], 0).
 iterate(Freq, Out) :-
