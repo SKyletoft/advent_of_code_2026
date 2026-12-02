@@ -6,30 +6,26 @@ distance('y'-'g', 1).
 distance('g'-'b', 1).
 distance('b'-'v', 1).
 distance('v'-'r', 1).
-distance(X-Y, D) :-
+distance(X-Y, D + 1) :-
 	distance(X-Z, 1),
-	distance(Z-Y, D2),
-	D is D2 + 1.
+	distance(Z-Y, D).
 
 list_pairs([], []).
 list_pairs([_], []).
-list_pairs([X,Y|Tail], Out) :-
-	list_pairs([Y|Tail], Rest),
-	Out = [X-Y|Rest].
+list_pairs([X,Y|Tail], [X-Y|Rest]) :- list_pairs([Y|Tail], Rest).
 
-solve1(Chars, Answer) :-
+solve1(Chars, Sum - 1) :-
 	list_pairs(['v'|Chars], Pairs),
 	maplist(distance, Pairs, Distances),
-	sum_list(Distances, Sum),
-	Answer is Sum - 1.
+	sum_list(Distances, Sum).
 
 count_each([], [0, 0, 0, 0, 0, 0]).
-count_each(['r'|Xs], [R, O, Y, G, B, V]) :- count_each(Xs, [R2, O, Y, G, B, V]), R is R2 + 1.
-count_each(['o'|Xs], [R, O, Y, G, B, V]) :- count_each(Xs, [R, O2, Y, G, B, V]), O is O2 + 1.
-count_each(['y'|Xs], [R, O, Y, G, B, V]) :- count_each(Xs, [R, O, Y2, G, B, V]), Y is Y2 + 1.
-count_each(['g'|Xs], [R, O, Y, G, B, V]) :- count_each(Xs, [R, O, Y, G2, B, V]), G is G2 + 1.
-count_each(['b'|Xs], [R, O, Y, G, B, V]) :- count_each(Xs, [R, O, Y, G, B2, V]), B is B2 + 1.
-count_each(['v'|Xs], [R, O, Y, G, B, V]) :- count_each(Xs, [R, O, Y, G, B, V2]), V is V2 + 1.
+count_each(['r'|Xs], [R + 1, O, Y, G, B, V]) :- count_each(Xs, [R, O, Y, G, B, V]).
+count_each(['o'|Xs], [R, O + 1, Y, G, B, V]) :- count_each(Xs, [R, O, Y, G, B, V]).
+count_each(['y'|Xs], [R, O, Y + 1, G, B, V]) :- count_each(Xs, [R, O, Y, G, B, V]).
+count_each(['g'|Xs], [R, O, Y, G + 1, B, V]) :- count_each(Xs, [R, O, Y, G, B, V]).
+count_each(['b'|Xs], [R, O, Y, G, B + 1, V]) :- count_each(Xs, [R, O, Y, G, B, V]).
+count_each(['v'|Xs], [R, O, Y, G, B, V + 1]) :- count_each(Xs, [R, O, Y, G, B, V]).
 
 step([R, O, Y, G, B, V], [0, O, Y, G, B, V], R * 6) :- R \= 0.
 step([0, O, Y, G, B, V], [V - 1, 0, O, Y, G, B], 5) :- V \= 0.
@@ -58,7 +54,7 @@ main :-
 	read_file_to_string(File, Text0, []),
 	normalize_space(string(Text), Text0),
 	solve(Text, Answer, Answer2),
-	format('~w~n', [Answer]),
-	format('~w~n', [Answer2]).
+	format('~d~n', [Answer]),
+	format('~d~n', [Answer2]).
 
 :- initialization(main, main).
