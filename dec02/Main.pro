@@ -25,7 +25,7 @@ count_each(['g'|Xs], [R, O, Y, G, B, V]) :- count_each(Xs, [R, O, Y, G2, B, V]),
 count_each(['b'|Xs], [R, O, Y, G, B, V]) :- count_each(Xs, [R, O, Y, G, B2, V]), B is B2 + 1.
 count_each(['v'|Xs], [R, O, Y, G, B, V]) :- count_each(Xs, [R, O, Y, G, B, V2]), V is V2 + 1.
 
-step([R, O, Y, G, B, V], [R2, O, Y, G, B, V], 6) :- R \= 0, R2 is R - 1.
+step([R, O, Y, G, B, V], [0, O, Y, G, B, V], Out) :- R \= 0, Out is R * 6.
 step([0, O, Y, G, B, V], [V2, 0, O, Y, G, B], 5) :- V \= 0, V2 is V - 1.
 step([0, O, Y, G, B, 0], [B2, 0, 0, O, Y, G], 4) :- B \= 0, B2 is B - 1.
 step([0, O, Y, G, 0, 0], [G2, 0, 0, 0, O, Y], 3) :- G \= 0, G2 is G - 1.
