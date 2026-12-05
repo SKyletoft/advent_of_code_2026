@@ -32,9 +32,8 @@
 						[
 							prolog-lsp.outputs.packages.${system}.default
 							pkgs.swi-prolog
+							pkgs.hyperfine
 							pkgs.gnumake
-							pkgs.clang
-							pkgs.llvmPackages.libclang
 						]
 						++ rust-packages
 						++ haskell-packages;
