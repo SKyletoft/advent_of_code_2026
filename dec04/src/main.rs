@@ -1,66 +1,48 @@
-use anyhow::Result;
-use swipl::prelude::*;
-
 const INPUT: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/input.txt"));
 
-fn main() -> PrologResult<()> {
-	let engine = Engine::new();
-	let activation = engine.activate();
-	let context: Context<_> = activation.into();
+fn to_variable_slot(c: u8) -> &'static str {
+	match c {
+		b'r' => "'r'",
+		b'o' => "'o'",
+		b'y' => "'y'",
+		b'g' => "'g'",
+		b'b' => "'b'",
+		b'v' => "'v'",
+		_ => " _ ",
+	}
+}
 
-	let mut sum = 0;
-
-	for line in INPUT.lines() {
-		let line = line.as_bytes();
-		let as_char = |i| -> &str {
-			match line.get(i) {
-				Some(b'r') => "'r'",
-				Some(b'o') => "'o'",
-				Some(b'y') => "'y'",
-				Some(b'g') => "'g'",
-				Some(b'b') => "'b'",
-				Some(b'v') => "'v'",
-				_ => " _ ",
-			}
-		};
-		let fact_text = format!(
-			"goal({}, {}, {}, {}, {}, {}, {}, {}).",
-			as_char(0),
-			as_char(1),
-			as_char(2),
-			as_char(3),
-			as_char(4),
-			as_char(5),
-			as_char(6),
-			as_char(7),
-		);
-
-		let predicate_indicator = context.term_from_string("goal/8")?;
-		context.call_once(pred!(abolish / 1), [&predicate_indicator])?;
-		let fact = context.term_from_string(&fact_text)?;
-		context.call_once(pred!(assertz / 1), [&fact])?;
-
-		const QUERIES: [&str; 8] = [
-			"goal(A, A, A, A, A, A, A, A)",
-			"goal(A, B, A, B, A, B, A, B)",
-			"goal(A, B, C, A, B, C, A, B)",
-			"goal(A, B, C, D, A, B, C, D)",
-			"goal(A, B, C, D, E, A, B, C)",
-			"goal(A, B, C, D, E, F, A, B)",
-			"goal(A, B, C, D, E, F, G, A)",
-			"goal(A, B, C, D, E, F, G, H)",
-		];
-
-		for (idx, query) in QUERIES.iter().enumerate() {
-			let query = context.term_from_string(query)?;
-			if let Ok(()) = context.call_term_once(&query) {
-				sum += idx + 1;
-				break;
-			}
+fn main() {
+	let mut row_names = Vec::new();
+	for (idx, line) in INPUT.lines().map(str::as_bytes).enumerate() {
+		let name = format!("row{idx}");
+		print!("{name}([");
+		print!("{}", to_variable_slot(line[0]));
+		for c in line.iter().copied().map(to_variable_slot).skip(1) {
+			print!(", {c}");
 		}
+		println!("]).");
+		row_names.push(name);
 	}
 
-	println!("{sum}");
+	print!("p1([");
+	for (idx, name) in row_names.iter().enumerate() {
+		if idx > 0 {
+			print!(", ");
+		}
+		print!("{name}");
+	}
+	println!("]).");
 
-	Ok(())
+	print!("p2([");
+	print!("{}", to_variable_slot(INPUT.as_bytes()[0]));
+	for c in INPUT
+		.bytes()
+		.filter(|c| !c.is_ascii_whitespace())
+		.map(to_variable_slot)
+		.skip(1)
+	{
+		print!(", {c}");
+	}
+	println!("]).");
 }
