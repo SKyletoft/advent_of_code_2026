@@ -1,4 +1,7 @@
-const INPUT: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/input.txt"));
+use std::{
+	fmt::Write,
+	process::{Command, ExitCode},
+};
 
 fn to_variable_slot(c: u8) -> &'static str {
 	match c {
@@ -12,37 +15,64 @@ fn to_variable_slot(c: u8) -> &'static str {
 	}
 }
 
-fn main() {
-	let mut row_names = Vec::new();
-	for (idx, line) in INPUT.lines().map(str::as_bytes).enumerate() {
-		let name = format!("row{idx}");
-		print!("{name}([");
-		print!("{}", to_variable_slot(line[0]));
-		for c in line.iter().copied().map(to_variable_slot).skip(1) {
-			print!(", {c}");
+fn generate_prolog(input: &str) -> String {
+	let mut out = String::new();
+
+	let mut row_count = 0u32;
+	for (idx, line) in input.lines().enumerate() {
+		let bytes = line.as_bytes();
+		write!(out, "row{idx}([{}", to_variable_slot(bytes[0])).unwrap();
+		for slot in bytes.iter().copied().skip(1).map(to_variable_slot) {
+			write!(out, ", {slot}").unwrap();
 		}
-		println!("]).");
-		row_names.push(name);
+		writeln!(out, "]).").unwrap();
+		row_count += 1;
 	}
 
-	print!("p1([");
-	for (idx, name) in row_names.iter().enumerate() {
-		if idx > 0 {
-			print!(", ");
-		}
-		print!("{name}");
+	write!(out, "p1([row0").unwrap();
+	for idx in 1..row_count {
+		write!(out, ", row{idx}").unwrap();
 	}
-	println!("]).");
+	writeln!(out, "]).").unwrap();
 
-	print!("p2([");
-	print!("{}", to_variable_slot(INPUT.as_bytes()[0]));
-	for c in INPUT
+	write!(out, "p2([{}", to_variable_slot(input.as_bytes()[0])).unwrap();
+	for slot in input
 		.bytes()
 		.filter(|c| !c.is_ascii_whitespace())
-		.map(to_variable_slot)
 		.skip(1)
+		.map(to_variable_slot)
 	{
-		print!(", {c}");
+		write!(out, ", {slot}").unwrap();
 	}
-	println!("]).");
+	writeln!(out, "]).").unwrap();
+
+	out
+}
+
+fn main() -> ExitCode {
+	let manifest_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+	let input_path = std::env::args()
+		.nth(1)
+		.map(|p| {
+			let p = std::path::PathBuf::from(p);
+			if p.is_absolute() {
+				p
+			} else {
+				manifest_dir.join(p)
+			}
+		})
+		.unwrap_or_else(|| manifest_dir.join("input.txt"));
+	let input: String = std::fs::read_to_string(&input_path)
+		.unwrap_or_else(|e| panic!("failed to read {}: {e}", input_path.display()));
+	let prolog_path = manifest_dir.join("src/input.pro");
+	std::fs::write(&prolog_path, generate_prolog(&input))
+		.unwrap_or_else(|e| panic!("failed to write {}: {e}", prolog_path.display()));
+
+	let status = Command::new("swipl")
+		.arg("Main.pro")
+		.current_dir(manifest_dir)
+		.status()
+		.unwrap_or_else(|e| panic!("failed to spawn swipl: {e}"));
+
+	ExitCode::from(status.code().unwrap_or(1) as u8)
 }
