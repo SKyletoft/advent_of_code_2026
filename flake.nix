@@ -26,6 +26,9 @@
 					clippy
 					rustfmt
 				];
+				python-packages = [(pkgs.python314.withPackages(p: with p; [
+					pillow
+				]))];
 			in {
 				devShells.default = pkgs.mkShell {
 					nativeBuildInputs =
@@ -36,7 +39,8 @@
 							pkgs.gnumake
 						]
 						++ rust-packages
-						++ haskell-packages;
+						++ haskell-packages
+						++ python-packages;
 				};
 			}
 		);
