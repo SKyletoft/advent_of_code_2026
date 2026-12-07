@@ -15,10 +15,10 @@
 				haskell-packages = [(pkgs.haskell.packages.ghc914.ghc.withPackages(pkgs: with pkgs; [
 					QuickCheck
 					unordered-containers
+				]))] ++ (with pkgs; [
 					haskell-language-server
-				]))] ++ [
-					pkgs.fourmolu
-				];
+					fourmolu
+				]);
 				rust-packages = with pkgs; [
 					rustc
 					cargo
