@@ -29,18 +29,6 @@ find(Point, X, Y) :-
 	X is (AX + BX) / 2,
 	Y is (AY + BY) / 2.
 find(Point, X, Y) :-
-	between(A, Point, B),
-	find(A, AX, AY),
-	find(B, BX, BY),
-	% Reverse maths
-	.
-find(Point, X, Y) :-
-	between(A, B, Point),
-	find(A, AX, AY),
-	find(B, BX, BY),
-	% Reverse maths
-	.
-find(Point, X, Y) :-
 	offset(Point, Base, DX, DY),
 	find(Base, BX, BY),
 	X is BX + DX,
@@ -59,7 +47,6 @@ main :-
 	maplist(split_line, Rows, Parsed),
 	build(Parsed),
 	find("SHOVEL", SX, SY),
-	find("X", X, Y),
-	format("~w~n~w~n", [SX-SY, X-Y]).
+	format("~w~n", [SX-SY]).
 
 :- initialization(main, main).
